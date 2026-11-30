@@ -1,0 +1,156 @@
+
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StoownCraftShop</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080610;color:white;font-family:Arial,sans-serif}
+header{height:72px;padding:0 4%;display:flex;align-items:center;justify-content:space-between;background:#090713;border-bottom:1px solid #54218c;position:sticky;top:0;z-index:5}
+.logo{font-size:23px;font-weight:900}.logo span{color:#a000ff}
+nav{display:flex;gap:25px}
+a{color:white;text-decoration:none;font-size:14px}
+a:hover{color:#c45bff}
+button{cursor:pointer;border:0;border-radius:30px;padding:12px 22px;color:white;background:linear-gradient(100deg,#9d00ff,#6200d9);font-weight:bold}
+.hero{min-height:390px;padding:65px 5%;display:flex;align-items:center;justify-content:space-between;overflow:hidden;background:radial-gradient(ellipse at 75% 45%,#7213c7 0%,#260c51 28%,transparent 65%),linear-gradient(110deg,#080610,#160929)}
+.hero h1{font-size:clamp(40px,6vw,75px);margin:15px 0;letter-spacing:-3px}
+.hero h1 span{color:#a900ff}
+.hero p{color:#c7b9d8;line-height:1.7}
+.heroart{font-size:155px;filter:drop-shadow(0 0 35px #a000ff);padding:20px}
+.section{padding:30px 3%}
+.heading{display:flex;justify-content:space-between;align-items:center}
+.heading h2{font-size:25px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.card{background:linear-gradient(140deg,#191027,#0d0a16);border:1px solid #40205f;border-radius:15px;overflow:hidden;transition:.2s}
+.card:hover{transform:translateY(-5px);border-color:#b000ff;box-shadow:0 0 22px #8000ff44}
+.art{height:145px;background:radial-gradient(circle,#58128d,#130b20);display:flex;align-items:center;justify-content:center;gap:8px;position:relative}
+.art img{width:48px;height:48px;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 0 8px #9c35ff)}
+.art .mainicon{width:90px;height:90px}
+.tag{position:absolute;top:10px;right:10px;background:#8500e9;border-radius:20px;padding:5px 10px;font-size:10px}
+.info{padding:15px}
+.info h3{margin:4px 0 8px}
+.info p{color:#b9adc9;font-size:12px;line-height:1.5;min-height:34px}
+.price{color:#d14cff;font-size:22px;font-weight:900;margin:12px 0}
+.rankgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+.rank{background:#151020;border:1px solid #39234f;border-radius:12px;padding:18px 8px;text-align:center}
+.rank b{display:block;margin:8px 0}
+.rank span{font-size:12px;color:#d05aff}
+.special{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.special .card{text-align:center;padding:15px}
+.special img{height:55px;width:55px;object-fit:contain;image-rendering:pixelated}
+footer{padding:35px;text-align:center;border-top:1px solid #462063;color:#a99bb9}
+#cart{position:fixed;right:20px;bottom:20px;z-index:10}
+@media(max-width:850px){nav{gap:10px}.grid{grid-template-columns:repeat(2,1fr)}.rankgrid{grid-template-columns:repeat(3,1fr)}.heroart{font-size:90px}}
+@media(max-width:520px){nav{display:none}.hero{min-height:320px}.heroart{font-size:65px}.grid{grid-template-columns:1fr 1fr}.art{height:110px}.art img{width:35px;height:35px}.rankgrid{grid-template-columns:repeat(2,1fr)}.special{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">👑 StoownCraft<span>Shop</span></div>
+<nav>
+<a href="#home">Bosh sahifa</a>
+<a href="#pvp">PvP inventarlar</a>
+<a href="#ranks">Ranklar</a>
+<a href="#items">Mahsulotlar</a>
+</nav>
+<button onclick="showCart()">🛒 Savatcha (<span id="count">0</span>)</button>
+</header>
+
+<section class="hero" id="home">
+<div>
+<div style="color:#c16aff">✦ PREMIUM MINECRAFT DO‘KONI</div>
+<h1>StoownCraft<span>Shop</span></h1>
+<h2>O‘yna. Jang qil. G‘alaba qozon!</h2>
+<p>PvP inventarlar, kuchli setlar va maxsus ranklar.<br>Hammasi bitta joyda!</p>
+<button onclick="document.getElementById('pvp').scrollIntoView()">🛒 Xaridlarni boshlash →</button>
+</div>
+<div class="heroart">⚔️👑</div>
+</section>
+
+<section class="section" id="pvp">
+<div class="heading"><h2>⚔️ PvP Inventarlar</h2><span style="color:#bd4cff">STOOWNCRAFT</span></div>
+<div class="grid" id="pvpgrid"></div>
+</section>
+
+<section class="section" id="ranks">
+<h2>👑 Ranklar</h2>
+<div class="rankgrid" id="rankgrid"></div>
+</section>
+
+<section class="section" id="items">
+<h2>💎 Maxsus mahsulotlar</h2>
+<div class="special" id="specialgrid"></div>
+</section>
+
+<footer>
+<h2>👑 StoownCraftShop</h2>
+<p>Sening Minecraft olaming — yangi darajada.</p>
+<p>© 2026 StoownCraftShop</p>
+</footer>
+
+<button id="cart" onclick="showCart()">🛒 Savatcha</button>
+
+<script>
+const asset="https://assets.mcasset.cloud/1.21.4/assets/minecraft/textures/item/";
+const products=[
+{id:1,name:"Crystal PvP",price:35000,icon:"end_crystal",items:["netherite_helmet","netherite_chestplate","netherite_leggings","netherite_boots","netherite_sword","end_crystal","obsidian","totem_of_undying","enchanted_golden_apple"]},
+{id:2,name:"Totem PvP",price:28000,icon:"totem_of_undying",items:["netherite_helmet","netherite_chestplate","netherite_leggings","netherite_boots","netherite_sword","totem_of_undying","golden_apple","ender_pearl","splash_potion"]},
+{id:3,name:"Mace PvP",price:42000,icon:"mace",items:["netherite_helmet","netherite_chestplate","netherite_leggings","netherite_boots","mace","wind_charge","totem_of_undying","ender_pearl","enchanted_golden_apple"]},
+{id:4,name:"Axe & Sword PvP",price:22000,icon:"netherite_axe",items:["netherite_helmet","netherite_chestplate","netherite_leggings","netherite_boots","netherite_sword","netherite_axe","shield","totem_of_undying","golden_apple"]}
+];
+const ranks=[
+["Imperator",50000,"#ffbd00"],["General",25000,"#ff3434"],
+["Elite",15000,"#ff69dc"],["Ritsar",10000,"#26aaff"],
+["Qahramon",7000,"#32ec48"],["Askar",5000,"#eeeeee"]
+];
+const items=[
+["Totem of Undying","totem_of_undying",5000],
+["Enchanted Apple","enchanted_golden_apple",5000],
+["Ender Pearl","ender_pearl",5000],
+["Netherite Ingot","netherite_ingot",5000]
+];
+let cart=[];
+function image(name,cls=""){
+return `<img class="${cls}" src="${asset+name}.png" alt="${name}" onerror="this.style.display='none'">`;
+}
+function money(n){return n.toLocaleString("uz-UZ")+" so‘m"}
+function draw(){
+document.getElementById("pvpgrid").innerHTML=products.map(p=>`
+<div class="card"><div class="art"><span class="tag">PVP KIT</span>
+${image(p.icon,"mainicon")}
+</div><div class="info"><h3>${p.name}</h3>
+<p>Inventar tarkibi: ${p.items.length} xil buyum. Barcha buyumlar tayyor to‘plamda.</p>
+<div style="display:flex;flex-wrap:wrap;gap:3px">${p.items.map(x=>image(x)).join("")}</div>
+<div class="price">${money(p.price)}</div>
+<button onclick="add(${p.id})">🛒 Sotib olish</button>
+</div></div>`).join("");
+document.getElementById("rankgrid").innerHTML=ranks.map(r=>`
+<div class="rank"><div style="font-size:30px;color:${r[2]}">♛</div>
+<b style="color:${r[2]}">${r[0]}</b><span>${money(r[1])}</span></div>`).join("");
+document.getElementById("specialgrid").innerHTML=items.map((i,n)=>`
+<div class="card"><div class="info">${image(i[1])}<h3>${i[0]}</h3>
+<div class="price">${money(i[2])}</div>
+<button onclick="addSpecial(${n})">Sotib olish</button></div></div>`).join("");
+}
+function add(id){
+let p=products.find(x=>x.id===id);
+cart.push({name:p.name,price:p.price});
+update();alert(p.name+" savatchaga qo‘shildi!");
+}
+function addSpecial(n){
+let i=items[n];cart.push({name:i[0],price:i[2]});update();
+alert(i[0]+" savatchaga qo‘shildi!");
+}
+function update(){document.getElementById("count").textContent=cart.length}
+function showCart(){
+if(!cart.length){alert("Savatcha bo‘sh!");return}
+let total=cart.reduce((s,x)=>s+x.price,0);
+let list=cart.map(x=>x.name+" — "+money(x.price)).join("\\n");
+alert("SAVATCHA\\n\\n"+list+"\\n\\nJami: "+money(total)+"\\n\\nBuyurtma uchun Telegram: @GAMESTOOWN");
+}
+draw();
+</script>
+</body>
+</html>
